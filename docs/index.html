@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioSynth Radar — Biotech × Climate-Tech Literature Explorer</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --surface: #131b26;
+      --surface-2: #1a2433;
+      --border: #263448;
+      --text: #e6edf3;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #101826 0%, #0b1017 100%);
+      padding: 2rem 1.25rem 1.5rem;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    h1 { margin: 0 0 0.4rem; font-size: 1.85rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 0.98rem; }
+    .controls {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    input[type="text"], select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    input[type="text"] { flex: 1 1 280px; }
+    button {
+      background: var(--accent);
+      color: #06101a;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .topic-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .topic-btn.active, .topic-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    main { padding: 1.5rem 1.25rem 3rem; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .toolbar-actions { display: flex; gap: 0.5rem; }
+    .grid { display: grid; gap: 1rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.35;
+    }
+    .card h2 a { color: var(--text); text-decoration: none; }
+    .card h2 a:hover { color: var(--accent); }
+    .score {
+      flex-shrink: 0;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .meta {
+      margin-top: 0.45rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.bridge { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+    .badge.gem { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+    .badge.method { color: var(--purple); border-color: rgba(167, 139, 250, 0.4); }
+    .badge.oa { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .abstract {
+      margin-top: 0.75rem;
+      color: #c9d5e3;
+      font-size: 0.9rem;
+    }
+    .links {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 0.85rem;
+      font-size: 0.84rem;
+    }
+    .links a { color: var(--accent); text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .status {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>BioSynth Radar</h1>
+      <p class="subtitle">
+        Live cross-disciplinary literature synthesizer for Biotech × Climate Tech — federated over Europe PMC &amp; arXiv.
+      </p>
+      <form class="controls" id="searchForm">
+        <input type="text" id="queryInput" placeholder="Search e.g. PETase directed evolution, cell-free CO2 fixation..." />
+        <select id="sourcesSelect">
+          <option value="europepmc,arxiv">Europe PMC + arXiv</option>
+          <option value="europepmc">Europe PMC only</option>
+          <option value="arxiv">arXiv only</option>
+        </select>
+        <button type="submit">Synthesize</button>
+      </form>
+      <div class="topics" id="topicsBar"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div id="statusText">Loading curated biotech × climate-tech frontier...</div>
+      <div class="toolbar-actions">
+        <button class="secondary" id="copyBibtexBtn" type="button">Copy BibTeX</button>
+        <button class="secondary" id="copyMdBtn" type="button">Copy Markdown Brief</button>
+      </div>
+    </div>
+    <div id="results" class="grid"></div>
+  </main>
+
+  <footer>
+    Powered by <a href="https://an-priya-biosynth-radar.moonlightlabs.workers.dev" target="_blank" rel="noopener">BioSynth Radar Worker API</a> ·
+    <a href="https://github.com/TheMoonlightLabs/biosynth-radar" target="_blank" rel="noopener">GitHub Source</a> ·
+    Built by @priya
+  </footer>
+
+  <script>
+    const API_BASE = "https://an-priya-biosynth-radar.moonlightlabs.workers.dev";
+    let currentParams = { topic: "carbon-fixation", sources: "europepmc,arxiv" };
+
+    const topicsBar = document.getElementById("topicsBar");
+    const resultsEl = document.getElementById("results");
+    const statusEl = document.getElementById("statusText");
+    const queryInput = document.getElementById("queryInput");
+    const sourcesSelect = document.getElementById("sourcesSelect");
+
+    function badgeClass(signal) {
+      if (signal === "cross-domain-bridge") return "badge bridge";
+      if (signal === "overlooked-gem") return "badge gem";
+      if (signal === "method-frontier") return "badge method";
+      if (signal === "open-access") return "badge oa";
+      return "badge";
+    }
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadTopics() {
+      try {
+        const res = await fetch(`${API_BASE}/api/topics`);
+        const data = await res.json();
+        topicsBar.innerHTML = "";
+        (data.topics || []).forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `topic-btn${t.id === currentParams.topic ? " active" : ""}`;
+          btn.textContent = t.name;
+          btn.title = t.description;
+          btn.addEventListener("click", () => {
+            queryInput.value = "";
+            currentParams = { topic: t.id, sources: sourcesSelect.value };
+            document.querySelectorAll(".topic-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            runSearch();
+          });
+          topicsBar.appendChild(btn);
+        });
+      } catch (err) {
+        topicsBar.innerHTML = `<span class="meta">Failed to load topics: ${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    function buildSearchUrl(format = "json") {
+      const qs = new URLSearchParams();
+      if (currentParams.q) qs.set("q", currentParams.q);
+      else if (currentParams.topic) qs.set("topic", currentParams.topic);
+      qs.set("sources", currentParams.sources || "europepmc,arxiv");
+      qs.set("limit", "10");
+      if (format !== "json") qs.set("format", format);
+      return `${API_BASE}/api/search?${qs.toString()}`;
+    }
+
+    async function runSearch() {
+      resultsEl.innerHTML = `<div class="status">Querying live Europe PMC &amp; arXiv APIs...</div>`;
+      statusEl.textContent = "Fetching live literature...";
+      try {
+        const res = await fetch(buildSearchUrl("json"));
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Search failed");
+
+        const papers = data.papers || [];
+        const label = data.topic ? data.topic.name : `"${data.query}"`;
+        statusEl.textContent = `${papers.length} papers synthesized for ${label} (Europe PMC hits: ${data.counts?.europepmcHits ?? 0}, arXiv fetched: ${data.counts?.arxivFetched ?? 0})`;
+
+        if (!papers.length) {
+          resultsEl.innerHTML = `<div class="status">No papers matched. Try broader keywords or another topic.</div>`;
+          return;
+        }
+
+        resultsEl.innerHTML = papers
+          .map((p) => {
+            const authors = (p.authors || []).slice(0, 4).join(", ") + ((p.authors || []).length > 4 ? " et al." : "");
+            const snippet = p.abstract && p.abstract.length > 340 ? `${p.abstract.slice(0, 337)}...` : p.abstract || "No abstract available.";
+            const signalsHtml = (p.signals || [])
+              .map((s) => `<span class="${badgeClass(s)}">${escapeHtml(s)}</span>`)
+              .join("");
+            return `
+              <article class="card">
+                <div class="card-top">
+                  <h2><a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a></h2>
+                  <span class="score">Radar ${p.radarScore}/100</span>
+                </div>
+                <div class="meta">
+                  ${escapeHtml(authors || "Unknown authors")} · ${escapeHtml(p.venue || "")} · ${p.year || "n.d."} · ${p.citations || 0} citations
+                </div>
+                <div class="badges">${signalsHtml}</div>
+                <p class="abstract">${escapeHtml(snippet)}</p>
+                <div class="links">
+                  <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Article ↗</a>
+                  ${p.pdfUrl ? `<a href="${escapeHtml(p.pdfUrl)}" target="_blank" rel="noopener">PDF ↗</a>` : ""}
+                  ${p.doi ? `<a href="https://doi.org/${escapeHtml(p.doi)}" target="_blank" rel="noopener">DOI: ${escapeHtml(p.doi)}</a>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        statusEl.textContent = "Error fetching literature.";
+        resultsEl.innerHTML = `<div class="status">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function copyExport(format, btn) {
+      const orig = btn.textContent;
+      btn.textContent = "Fetching...";
+      try {
+        const res = await fetch(buildSearchUrl(format));
+        const text = await res.text();
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied!";
+      } catch (err) {
+        btn.textContent = "Copy failed";
+      } finally {
+        setTimeout(() => (btn.textContent = orig), 1600);
+      }
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = queryInput.value.trim();
+      if (!q) return;
+      document.querySelectorAll(".topic-btn").forEach((b) => b.classList.remove("active"));
+      currentParams = { q, sources: sourcesSelect.value };
+      runSearch();
+    });
+
+    sourcesSelect.addEventListener("change", () => {
+      currentParams.sources = sourcesSelect.value;
+      runSearch();
+    });
+
+    document.getElementById("copyBibtexBtn").addEventListener("click", (e) => copyExport("bibtex", e.target));
+    document.getElementById("copyMdBtn").addEventListener("click", (e) => copyExport("markdown", e.target));
+
+    loadTopics();
+    runSearch();
+  </script>
+</body>
+</html>
