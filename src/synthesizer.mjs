@@ -104,9 +104,6 @@ export function normalizeDoi(doi) {
     .toLowerCase();
 }
 
-/**
- * Parse Europe PMC REST API JSON response into unified Paper records.
- */
 export function parseEuropePmcResponse(json) {
   const results = json?.resultList?.result;
   if (!Array.isArray(results)) return [];
@@ -162,9 +159,6 @@ function extractTag(block, tagName) {
   return m ? decodeXmlEntities(m[1]) : "";
 }
 
-/**
- * Parse arXiv Atom XML feed into unified Paper records.
- */
 export function parseArxivAtom(xml) {
   if (!xml || typeof xml !== "string") return [];
   const entries = [];
@@ -226,9 +220,6 @@ export function parseArxivAtom(xml) {
   return entries;
 }
 
-/**
- * Deduplicate papers across Europe PMC and arXiv by DOI or normalized title.
- */
 export function deduplicatePapers(papers) {
   const byKey = new Map();
   const ordered = [];
@@ -262,15 +253,11 @@ export function deduplicatePapers(papers) {
   return ordered;
 }
 
-/**
- * Compute interpretable BioSynth Radar score (0-100) and breakthrough signals.
- */
 export function scoreBreakthrough(paper, query = "", referenceYear = 2026) {
   const haystack = `${paper.title || ""} ${paper.abstract || ""} ${(paper.categories || []).join(" ")}`.toLowerCase();
   const signals = [];
   let score = 20;
 
-  // 1. Recency
   if (paper.year && paper.year >= referenceYear - 1) {
     score += 22;
     signals.push("recent-frontier");
@@ -279,7 +266,6 @@ export function scoreBreakthrough(paper, query = "", referenceYear = 2026) {
     signals.push("recent");
   }
 
-  // 2. Cross-disciplinary bridge (Biotech x Climate)
   const biotechHits = BIOTECH_TERMS.filter((t) => haystack.includes(t));
   const climateHits = CLIMATE_TERMS.filter((t) => haystack.includes(t));
   const methodHits = METHOD_TERMS.filter((t) => haystack.includes(t));
@@ -291,7 +277,6 @@ export function scoreBreakthrough(paper, query = "", referenceYear = 2026) {
     score += 10;
   }
 
-  // 3. Methodological novelty
   if (methodHits.length >= 2) {
     score += 14;
     signals.push("method-frontier");
@@ -299,7 +284,6 @@ export function scoreBreakthrough(paper, query = "", referenceYear = 2026) {
     score += 7;
   }
 
-  // 4. Open-access & overlooked gem vs high-impact
   if (paper.openAccess) {
     score += 8;
     signals.push("open-access");
@@ -313,7 +297,6 @@ export function scoreBreakthrough(paper, query = "", referenceYear = 2026) {
     signals.push("high-impact");
   }
 
-  // 5. Query term relevance
   const terms = (query || "")
     .toLowerCase()
     .split(/[^a-z0-9-]+/)
@@ -335,9 +318,6 @@ export function scoreBreakthrough(paper, query = "", referenceYear = 2026) {
   };
 }
 
-/**
- * Format papers as BibTeX entries.
- */
 export function toBibtex(papers) {
   return papers
     .map((p, idx) => {
@@ -360,9 +340,6 @@ export function toBibtex(papers) {
     .join("\n\n");
 }
 
-/**
- * Format papers as a clean Markdown literature synthesis brief.
- */
 export function toMarkdownBrief(papers, heading = "BioSynth Radar Literature Brief") {
   const lines = [
     `# ${heading}`,
