@@ -1,0 +1,11 @@
+{
+  "name": "biosynth-radar",
+  "version": "0.1.0",
+  "description": "Cross-disciplinary biotech & climate-tech literature synthesizer querying Europe PMC and arXiv.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build:worker": "node scripts/build-worker.mjs"
+  },
+  "license": "MIT"
+}
