@@ -1,0 +1,4 @@
+node_modules/
+worker/dist.js
+.DS_Store
+*.log
