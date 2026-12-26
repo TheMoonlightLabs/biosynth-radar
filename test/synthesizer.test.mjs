@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   parseEuropePmcResponse,
   parseArxivAtom,
+  parseOpenAlexResponse,
+  reconstructOpenAlexAbstract,
   deduplicatePapers,
   scoreBreakthrough,
   toBibtex,
@@ -140,4 +142,50 @@ test("Worker router handles /api/topics, /api/search, bibtex, and 400 errors", a
 
   const badRes = await handleRequest(new Request("https://radar.test/api/search"), mockFetch);
   assert.equal(badRes.status, 400);
+  assert.equal(badRes.headers.get("cache-control"), "no-store");
+
+  const badSourceRes = await handleRequest(
+    new Request("https://radar.test/api/search?q=carbon&sources=bogus"),
+    mockFetch
+  );
+  assert.equal(badSourceRes.status, 400);
+
+  const badFmtRes = await handleRequest(
+    new Request("https://radar.test/api/search?q=carbon&format=xml"),
+    mockFetch
+  );
+  assert.equal(badFmtRes.status, 400);
+});
+
+test("parseOpenAlexResponse reconstructs inverted-index abstracts and normalizes records", () => {
+  const oaJson = {
+    meta: { count: 1 },
+    results: [
+      {
+        id: "https://openalex.org/W4392103533",
+        doi: "https://doi.org/10.1016/j.cscee.2024.100673",
+        title: "Polyethylene terephthalate (PET) recycling: A review",
+        publication_year: 2024,
+        publication_date: "2024-02-23",
+        cited_by_count: 88,
+        open_access: { is_oa: true, oa_url: "https://example.org/pet.pdf" },
+        primary_location: {
+          landing_page_url: "https://doi.org/10.1016/j.cscee.2024.100673",
+          source: { display_name: "Case Studies in Chemical and Environmental Engineering" },
+        },
+        authorships: [{ author: { display_name: "Tomy Muringayil Joseph" } }],
+        abstract_inverted_index: { Enzymatic: [0], PETase: [1], depolymerization: [2], for: [3], plastic: [4] },
+      },
+    ],
+  };
+  assert.equal(
+    reconstructOpenAlexAbstract(oaJson.results[0].abstract_inverted_index),
+    "Enzymatic PETase depolymerization for plastic"
+  );
+  const papers = parseOpenAlexResponse(oaJson);
+  assert.equal(papers.length, 1);
+  assert.equal(papers[0].source, "openalex");
+  assert.equal(papers[0].citations, 88);
+  assert.equal(papers[0].openAccess, true);
+  assert.equal(papers[0].abstract, "Enzymatic PETase depolymerization for plastic");
 });
